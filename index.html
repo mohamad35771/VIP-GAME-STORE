@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP GAME STORE | متجر في آي بي</title>
+    <style>
+        :root { --gold: #f1c40f; --dark: #0a0a0a; --card: #161616; --red: #e74c3c; --green: #2ecc71; --white: #ffffff; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, sans-serif; background-color: var(--dark); color: var(--white); margin: 0; padding: 10px; line-height: 1.6; }
+        
+        .header { text-align: center; padding: 25px 10px; border-bottom: 2px solid var(--gold); margin-bottom: 20px; background: linear-gradient(to bottom, #1a1a1a, var(--dark)); }
+        .logo { font-size: 28px; font-weight: bold; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; }
+
+        .game-section { background: var(--card); border-radius: 12px; padding: 15px; margin-bottom: 25px; border: 1px solid #222; }
+        .game-title { font-size: 18px; margin-bottom: 15px; color: var(--gold); border-right: 4px solid var(--red); padding-right: 10px; font-weight: bold; display: flex; align-items: center; }
+        
+        /* تنسيق الشبكة 3 أعمدة */
+        .prices-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .price-card { background: #222; border: 1px solid #333; border-radius: 10px; padding: 15px 2px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .price-card:active { transform: scale(0.95); background: #282828; border-color: var(--gold); }
+        .item-qty { font-weight: bold; font-size: 13px; color: #fff; display: block; margin-bottom: 4px; }
+        .item-price { color: var(--green); font-size: 12px; font-weight: bold; display: block; }
+
+        /* قسم جروب الاستفسارات الجديد */
+        .support-section {
+            background: linear-gradient(45deg, #161616, #1e1e1e);
+            border: 1px solid #25D366;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 0 15px rgba(37, 211, 102, 0.1);
+        }
+        .support-title { color: #25D366; font-weight: bold; margin-bottom: 10px; font-size: 16px; }
+        .support-btn {
+            display: inline-block;
+            background: #25D366;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 15px;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .support-btn:hover { background: #128C7E; transform: translateY(-2px); }
+
+        /* Modal */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; }
+        .modal-content { background: #1a1a1a; padding: 25px; border-radius: 15px; border: 1px solid var(--gold); text-align: center; width: 85%; max-width: 320px; }
+        .whatsapp-btn { display: block; padding: 12px; margin: 12px 0; border-radius: 8px; text-decoration: none; color: white; font-weight: bold; }
+        .btn-1 { background: #25D366; }
+        .btn-2 { background: #128C7E; }
+        .close-modal { color: #888; font-size: 13px; cursor: pointer; margin-top: 15px; display: block; }
+
+        .footer { text-align: center; font-size: 11px; color: #555; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="logo">👑 VIP GAME STORE 👑</div>
+    </div>
+
+    <div class="game-section">
+        <div class="game-title">FREE FIRE 💎</div>
+        <div class="prices-grid" id="ff-list"></div>
+    </div>
+
+    <div class="game-section">
+        <div class="game-title">PUBG MOBILE UC 👑</div>
+        <div class="prices-grid" id="pubg-list"></div>
+    </div>
+
+    <div class="game-section">
+        <div class="game-title">BLOOD STRIKE 🪙</div>
+        <div class="prices-grid" id="blood-list"></div>
+    </div>
+
+    <div class="support-section">
+        <div class="support-title">💬 هل لديك أي استفسار؟</div>
+        <p style="font-size: 13px; color: #ccc; margin-bottom: 15px;">انضم لجروب الاستفسارات الخاص بنا للحصول على دعم فوري</p>
+        <a href="https://chat.whatsapp.com/DJpUECUc7RR1HKXvm87q3k?mode=gi_t" class="support-btn" target="_blank">
+            انضم لجروب الاستفسارات الآن
+        </a>
+    </div>
+
+    <div class="footer">جميع الحقوق محفوظة لمتجر VIP © 2026</div>
+
+    <div id="selectionModal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--gold);">اختر رقم التواصل</h3>
+            <a id="link1" href="#" class="whatsapp-btn btn-1">الرقم الأول (010)</a>
+            <a id="link2" href="#" class="whatsapp-btn btn-2">الرقم الثاني (012)</a>
+            <span class="close-modal" onclick="closeModal()">إغلاق</span>
+        </div>
+    </div>
+
+    <script>
+        const data = {
+            ff: [ ["50", 30], ["100", 60], ["210", 115], ["310", 170], ["520", 275], ["1060", 530], ["2200", 1050] ],
+            pubg: [
+                ["30", 30], ["60", 50], ["120", 100], ["180", 150], ["210", 180], ["240", 200], ["325", 245], ["385", 295], 
+                ["415", 325], ["445", 345], ["505", 395], ["660", 455], ["720", 500], ["840", 600], ["985", 695], ["1040", 745], 
+                ["1320", 900], ["1500", 1050], ["1800", 1125], ["2125", 1365], ["2460", 1580], ["3120", 2030], ["3850", 2250], 
+                ["4175", 2475], ["4500", 2700], ["5650", 3375], ["8100", 4500], ["16200", 9000], ["24300", 13500], ["32400", 18000]
+            ],
+            blood: [ ["50", 25], ["105", 50], ["155", 75], ["210", 100], ["320", 140], ["540", 230], ["1100", 470], ["2260", 920], ["4520", 1840], ["5800", 2260] ]
+        };
+
+        const modal = document.getElementById("selectionModal");
+
+        function openSelector(game, qty, price, unit) {
+            const msg = encodeURIComponent(`أهلاً متجر VIP، أريد شحن:\n🎮 اللعبة: ${game}\n💎 الكمية: ${unit}${qty}\n💰 السعر: ${price} ج.م`);
+            document.getElementById("link1").href = `https://wa.me/201022846899?text=${msg}`;
+            document.getElementById("link2").href = `https://wa.me/201210224775?text=${msg}`;
+            modal.style.display = "flex";
+        }
+
+        function closeModal() { modal.style.display = "none"; }
+
+        function generateGrid(listId, items, gameName, unit) {
+            const container = document.getElementById(listId);
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'price-card';
+                card.onclick = () => openSelector(gameName, item[0], item[1], unit);
+                card.innerHTML = `<span class="item-qty">${unit}${item[0]}</span><span class="item-price">${item[1]} ج.م</span>`;
+                container.appendChild(card);
+            });
+        }
+
+        generateGrid('ff-list', data.ff, 'Free Fire', '💎');
+        generateGrid('pubg-list', data.pubg, 'PUBG Mobile', 'UC');
+        generateGrid('blood-list', data.blood, 'Blood Strike', '🪙');
+
+        window.onclick = (e) => { if (e.target == modal) closeModal(); }
+    </script>
+</body>
+</html>
